@@ -1,0 +1,17 @@
+{
+  "name": "pet-adoption-shelter-management",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "run:project": "bash ./run_project.sh",
+    "dev": "bash ./scripts/prepare_dev_ports.sh && concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test:integration": "npm --prefix server run test:integration",
+    "start": "npm --prefix server run start",
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String            @id @default(cuid()) @map("_id")
+  name            String
+  email           String            @unique
+  passwordHash    String
+  role            String
+  approved        Boolean?
+  phone           String?
+  adoptionHistory Json?
+  preferences     Json?
+  employeeId      String?
+  designation     String?
+  skills          Json?
+  availability    String?
+  specialization  String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  adoptions       AdoptionRequest[]
+  donations       Donation[]
+  meetings        Meeting[]
+  notifications   Notification[]
+  volunteerShifts VolunteerShift[]
+
+  @@index([role])
+}
+
+model Pet {
+  id               String            @id @default(cuid()) @map("_id")
+  name             String
+  petType          String
+  species          String?
+  breed            String
+  lifespan         String?
+  color            String?
+  traits           Json?
+  comment          String?
+  age              Int
+  gender           String
+  state            String
+  city             String
+  status           String            @default("Available")
+  images           Json?
+  shelterId        String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  adoptions        AdoptionRequest[]
+  healthRecord     HealthRecord?
+  meetings         Meeting[]
+  fosterPlacements FosterPlacement[]
+
+  @@index([petType, state, city, status])
+}
+
+model AdoptionRequest {
+  id          String   @id @default(cuid()) @map("_id")
+  userId      String
+  petId       String
+  status      String   @default("Submitted")
+  requestDate DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, petId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Donation {
+  id            String   @id @default(cuid()) @map("_id")
+  userId        String
+  donorName     String?
+  amount        Int
+  paymentMethod String?
+  transactionId String?
+  date          DateTime @default(now())
+  paymentStatus String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+model HealthRecord {
+  id              String   @id @default(cuid()) @map("_id")
+  petId           String   @unique
+  vaccinations    Json?
+  treatments      Json?
+  lastCheckupDate DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  pet             Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+}
+
+model Meeting {
+  id           String   @id @default(cuid()) @map("_id")
+  userId       String
+  petId        String
+  proposedDate DateTime
+  dateTime     DateTime?
+  status       String   @default("Pending")
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet          Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([proposedDate])
+}
+
+model Notification {
+  id        String   @id @default(cuid()) @map("_id")
+  userId    String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+model VolunteerShift {
+  id              String   @id @default(cuid()) @map("_id")
+  userId          String
+  date            DateTime
+  shift           String   @default("Morning")
+  taskDescription String?
+  tasks           Json?
+  hours           Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+}
+
+model FosterPlacement {
+  id                  String   @id @default(cuid()) @map("_id")
+  petId               String
+  fosterParentName    String
+  fosterParentContact String
+  startDate           DateTime
+  endDate             DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  pet                 Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([startDate])
+  @@index([endDate])
+}
