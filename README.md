@@ -9,7 +9,7 @@
 
 ## Tech Stack
 - Frontend: React (Vite), TypeScript, Tailwind CSS, React Router, React Query, React Hook Form, Zod, Recharts
-- Backend: Node.js, Express, TypeScript
+- Backend: Node.js, Express, TypeScript, java springboot
 - Database: MySQL with Prisma ORM
 - Auth: JWT access + refresh tokens, bcrypt password hashing
 - Uploads: Multer
